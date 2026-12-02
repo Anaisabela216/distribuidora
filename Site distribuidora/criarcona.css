@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acesso — Distribuidora de Bebidas</title>
+  <link rel="stylesheet" href="criarcona.css" />
+  <style>
+    .abas-auth {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .aba-auth {
+      background: #eef2f7;
+      color: var(--cor-texto);
+      padding: 10px;
+      font-size: 14px;
+    }
+    .aba-auth.ativa {
+      background: var(--cor-primaria);
+      color: #fff;
+    }
+    .mensagem-feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .mensagem-feedback.erro {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .mensagem-feedback.sucesso {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Distribuidora</h1>
+    <p style="text-align: center; margin-top: 0;">Entre na sua conta ou cadastre um novo acesso.</p>
+
+    <div class="abas-auth" role="tablist">
+      <button type="button" id="btnAbaLogin" class="aba-auth ativa" onclick="alternarAuth('login')">Entrar</button>
+      <button type="button" id="btnAbaCadastro" class="aba-auth" onclick="alternarAuth('cadastro')">Criar Conta</button>
+    </div>
+
+    <!-- Formulário de Login -->
+    <form id="formLogin" onsubmit="fazerLogin(event)">
+      <div>
+        <label for="loginEmail">E-mail</label>
+        <input type="email" id="loginEmail" required placeholder="gestor@distribuidora.com" />
+      </div>
+      <div>
+        <label for="loginSenha">Senha</label>
+        <input type="password" id="loginSenha" required placeholder="Digite sua senha" />
+      </div>
+      <label style="display: flex; align-items: center; font-weight: 500; cursor: pointer;">
+        <input type="checkbox" id="lembrarSessao" checked />
+        Manter conectado neste navegador
+      </label>
+      <button type="submit">Entrar no Painel</button>
+    </form>
+
+    <!-- Formulário de Criação de Conta -->
+    <form id="formCadastro" style="display: none;" onsubmit="criarConta(event)">
+      <div>
+        <label for="cadNome">Nome completo</label>
+        <input type="text" id="cadNome" required placeholder="Ex: Carlos Silva" />
+      </div>
+      <div>
+        <label for="cadCargo">Cargo / Função</label>
+        <select id="cadCargo">
+          <option value="Administrador">Administrador</option>
+          <option value="Estoquista">Estoquista</option>
+          <option value="Gerente de Compras">Gerente de Compras</option>
+        </select>
+      </div>
+      <div>
+        <label for="cadEmail">E-mail</label>
+        <input type="email" id="cadEmail" required placeholder="carlos@distribuidora.com" />
+      </div>
+      <div>
+        <label for="cadSenha">Senha (mín. 6 caracteres)</label>
+        <input type="password" id="cadSenha" minlength="6" required placeholder="Crie uma senha" />
+      </div>
+      <button type="submit">Cadastrar e Acessar</button>
+    </form>
+
+    <div id="feedbackAuth" class="mensagem-feedback" role="alert"></div>
+  </main>
+
+  <script>
+    const CHAVE_USUARIOS = "distribuidora_usuarios_v1";
+    const CHAVE_SESSAO = "distribuidora_sessao_v1";
+
+    function obterUsuarios() {
+      const salvas = JSON.parse(localStorage.getItem(CHAVE_USUARIOS) || "[]");
+      if (salvas.length === 0) {
+        const padrao = [{
+          nome: "Gestor Padrão",
+          cargo: "Administrador",
+          email: "admin@distribuidora.com",
+          senha: btoa("123456")
+        }];
+        localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(padrao));
+        return padrao;
+      }
+      return salvas;
+    }
+
+    function alternarAuth(modo) {
+      const isLogin = modo === "login";
+      document.getElementById("formLogin").style.display = isLogin ? "grid" : "none";
+      document.getElementById("formCadastro").style.display = isLogin ? "none" : "grid";
+      document.getElementById("btnAbaLogin").classList.toggle("ativa", isLogin);
+      document.getElementById("btnAbaCadastro").classList.toggle("ativa", !isLogin);
+      mostrarFeedback("", "");
+    }
+
+    function mostrarFeedback(texto, tipo) {
+      const el = document.getElementById("feedbackAuth");
+      el.textContent = texto;
+      el.className = "mensagem-feedback";
+      if (texto && tipo) {
+        el.classList.add(tipo);
+      }
+    }
+
+    function criarConta(event) {
+      event.preventDefault();
+      const nome = document.getElementById("cadNome").value.trim();
+      const cargo = document.getElementById("cadCargo").value;
+      const email = document.getElementById("cadEmail").value.trim().toLowerCase();
+      const senha = document.getElementById("cadSenha").value;
+
+      const usuarios = obterUsuarios();
+      if (usuarios.some((u) => u.email === email)) {
+        mostrarFeedback("Este e-mail já está cadastrado. Faça login.", "erro");
+        return;
+      }
+
+      const novoUsuario = { nome, cargo, email, senha: btoa(senha) };
+      usuarios.push(novoUsuario);
+      localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(usuarios));
+      salvarSessao(novoUsuario);
+      mostrarFeedback("Conta criada com sucesso! Redirecionando...", "sucesso");
+      setTimeout(() => { window.location.href = "planilha.html"; }, 600);
+    }
+
+    function fazerLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const senha = document.getElementById("loginSenha").value;
+
+      const usuarios = obterUsuarios();
+      const encontrado = usuarios.find((u) => u.email === email && u.senha === btoa(senha));
+
+      if (!encontrado) {
+        mostrarFeedback("E-mail ou senha inválidos. Padrão: admin@distribuidora.com / 123456", "erro");
+        return;
+      }
+
+      salvarSessao(encontrado);
+      mostrarFeedback("Login realizado! Abrindo painel...", "sucesso");
+      setTimeout(() => { window.location.href = "planilha.html"; }, 400);
+    }
+
+    function salvarSessao(usuario) {
+      const dadosSessao = {
+        nome: usuario.nome,
+        cargo: usuario.cargo,
+        email: usuario.email,
+        loginEm: new Date().toISOString()
+      };
+      localStorage.setItem(CHAVE_SESSAO, JSON.stringify(dadosSessao));
+    }
+  </script>
+</body>
+</html>

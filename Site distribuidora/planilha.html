@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão da distribuidora</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class"
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200">
+
+  <!-- Cabeçalho -->
+  <header class="bg-slate-900 text-white p-4 shadow-md flex flex-wrap justify-between items-center gap-4">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-truck-ramp-box text-2xl text-amber-500"></i>
+      <div>
+        <h1 id="tituloDistribuidora" class="text-xl font-bold">Distribuidora de Bebidas — Painel de Controle</h1>
+        <p id="subtituloUsuario" class="text-xs text-slate-400">Usuário: Carregando...</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Navegação entre abas principais -->
+      <div class="flex bg-slate-800 p-1 rounded-lg border border-slate-700" role="tablist" aria-label="Seções do painel">
+        <button id="navEstoque" type="button" role="tab" aria-selected="true" onclick="alternarSecao('estoque')" class="px-3 py-1.5 rounded-md text-sm font-semibold bg-amber-500 text-slate-900 transition">
+          <i class="fa-solid fa-boxes-stacked mr-1"></i> Estoque
+        </button>
+        <button id="navPerfil" type="button" role="tab" aria-selected="false" onclick="alternarSecao('perfil')" class="px-3 py-1.5 rounded-md text-sm font-semibold text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-user-gear mr-1"></i> Perfil
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="dataEntrada" class="text-sm font-medium">Data de Entrada:</label>
+        <input type="date" id="dataEntrada" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <!-- SEÇÃO 1: ESTOQUE -->
+    <div id="secaoEstoque" class="space-y-6">
+      <!-- Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Total Comprado</p>
+            <h3 id="kpiComprado" class="text-2xl font-bold text-slate-900 dark:text-white">0 cx</h3>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 dark:bg-blue-950 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <i class="fa-solid fa-boxes-packing text-xl"></i>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Sobras no armazém</p>
+            <h3 id="kpiSobra" class="text-2xl font-bold text-amber-600 dark:text-amber-400">0 cx</h3>
+          </div>
+          <div class="w-12 h-12 bg-amber-100 dark:bg-amber-950 rounded-full flex items-center justify-center text-amber-600 dark:text-amber-400">
+            <i class="fa-solid fa-warehouse text-xl"></i>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Previsão para Recomprar</p>
+            <h3 id="kpiPrevisao" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0 cx</h3>
+          </div>
+          <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-950 rounded-full flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <i class="fa-solid fa-cart-flatbed text-xl"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção Principal: Formulário + Gráficos -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-slate-500 dark:text-slate-400"></i> Entrada de Estoque por Categoria
+          </h2>
+
+          <div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="Categorias de produtos">
+            <button id="aba-nao-alcoolicas" type="button" role="tab" aria-selected="true" aria-controls="painelCategoria" data-aba-categoria="Bebidas Não Alcoólicas" class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-amber-600">
+              Bebidas Não Alcoólicas
+            </button>
+            <button id="aba-alcoolicas" type="button" role="tab" aria-selected="false" aria-controls="painelCategoria" data-aba-categoria="Bebidas Alcoólicas" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700">
+              Bebidas Alcoólicas
+            </button>
+            <button id="aba-outros-itens" type="button" role="tab" aria-selected="false" aria-controls="painelCategoria" data-aba-categoria="Outros Itens" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700">
+              Outros Itens
+            </button>
+          </div>
+
+          <div id="painelCategoria" role="tabpanel" aria-labelledby="aba-nao-alcoolicas" class="overflow-x-auto max-h-[420px] overflow-y-auto pr-2">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead class="bg-slate-50 dark:bg-slate-800 sticky top-0 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                <tr>
+                  <th class="p-3">Categoria / Item</th>
+                  <th class="p-3 w-32">Comprado (cx)</th>
+                  <th class="p-3 w-32">Sobra (cx)</th>
+                  <th class="p-3 w-32 text-right">A Comprar</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaProdutos" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <button id="btnCalcular" onclick="processarEstoque()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-5 py-2.5 rounded-lg shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-arrows-rotate"></i> Atualizar Cálculos
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-slate-500 dark:text-slate-400"></i> Resumo Visual
+            </h2>
+            <div class="relative h-64">
+              <canvas id="graficoEstoque"></canvas>
+            </div>
+          </div>
+
+          <div id="dicaGestao" class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1 mt-4">
+            <p class="font-semibold text-slate-800 dark:text-white">Dica de Gestão:</p>
+            <p id="textoDicaGestao">O volume ideal de sobra em galpão não deve ultrapassar 20% do volume total de compras da distribuidora.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 2: ABA DE PERFIL -->
+    <section id="secaoPerfil" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Card do Usuário + Deslogar -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center text-2xl font-bold">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <div>
+                <h2 id="perfilNome" class="text-lg font-bold text-slate-900 dark:text-white">Gestor Padrão</h2>
+                <p id="perfilCargo" class="text-sm text-amber-600 dark:text-amber-400 font-medium">Administrador</p>
+                <p id="perfilEmail" class="text-xs text-slate-500 dark:text-slate-400">admin@distribuidora.com</p>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-200 dark:border-slate-800 pt-4 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+              <p><strong>Status da sessão:</strong> Ativa</p>
+              <p id="perfilUltimoLogin"><strong>Acesso:</strong> Agora</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="deslogar()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-from-bracket"></i> Deslogar da Conta
+          </button>
+        </div>
+
+        <!-- Card de Aparência (Modo Escuro / Modo Claro) e Configurações -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-amber-500"></i> Configurações e Aparência
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Personalize o tema visual e os parâmetros do painel.</p>
+          </div>
+
+          <!-- Modo Escuro e Modo Claro -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-semibold text-slate-900 dark:text-white">Tema da Interface</h3>
+              <p id="statusTemaTexto" class="text-xs text-slate-500 dark:text-slate-400">Modo Claro ativado</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnModoClaro" onclick="aplicarTema('light')" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 dark:border-slate-600 bg-white text-slate-900 hover:bg-slate-100 transition flex items-center gap-2">
+                <i class="fa-solid fa-sun text-amber-500"></i> Modo Claro
+              </button>
+              <button type="button" id="btnModoEscuro" onclick="aplicarTema('dark')" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-700 bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-2">
+                <i class="fa-solid fa-moon text-indigo-400"></i> Modo Escuro
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulário de Configurações -->
+          <form id="formConfiguracoes" onsubmit="salvarConfiguracoes(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="cfgNomeDistribuidora" class="block text-sm font-medium mb-1">Nome da Distribuidora</label>
+                <input type="text" id="cfgNomeDistribuidora" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="cfgLimiteSobra" class="block text-sm font-medium mb-1">Limite Ideal de Sobra (%)</label>
+                <input type="number" id="cfgLimiteSobra" min="1" max="80" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <span id="msgConfigSalva" class="text-sm text-emerald-600 dark:text-emerald-400 font-medium"></span>
+              <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
