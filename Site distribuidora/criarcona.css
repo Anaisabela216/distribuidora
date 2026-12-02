@@ -1,0 +1,141 @@
+/* Estilos da interface de criação de conta */
+:root {
+	--cor-primaria: #1769aa;
+	--cor-primaria-hover: #125486;
+	--cor-fundo: #f4f7fb;
+	--cor-superficie: #ffffff;
+	--cor-texto: #1f2937;
+	--cor-secundaria: #6b7280;
+	--cor-borda: #d8dee8;
+	--raio: 12px;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	min-height: 100vh;
+	margin: 0;
+	padding: 32px 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(135deg, #eaf3fb, var(--cor-fundo));
+	color: var(--cor-texto);
+	font-family: Arial, Helvetica, sans-serif;
+}
+
+.container,
+.criar-conta,
+.formulario-container,
+main {
+	width: min(100%, 460px);
+}
+
+.card,
+.form-container,
+.formulario,
+.criar-conta-form,
+main {
+	padding: 36px;
+	border: 1px solid rgba(216, 222, 232, 0.8);
+	border-radius: var(--raio);
+	background: var(--cor-superficie);
+	box-shadow: 0 14px 35px rgba(31, 41, 55, 0.1);
+}
+
+h1,
+h2 {
+	margin: 0 0 10px;
+	color: var(--cor-texto);
+	text-align: center;
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 24px; }
+
+p {
+	color: var(--cor-secundaria);
+	line-height: 1.5;
+}
+
+form {
+	display: grid;
+	gap: 16px;
+}
+
+label {
+	display: block;
+	margin-bottom: 7px;
+	color: var(--cor-texto);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+input,
+select,
+textarea {
+	width: 100%;
+	padding: 12px 14px;
+	border: 1px solid var(--cor-borda);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--cor-texto);
+	font: inherit;
+	outline: none;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--cor-primaria);
+	box-shadow: 0 0 0 3px rgba(23, 105, 170, .15);
+}
+
+input[type="checkbox"] {
+	width: auto;
+	margin-right: 8px;
+	accent-color: var(--cor-primaria);
+}
+
+button,
+input[type="submit"] {
+	width: 100%;
+	padding: 13px 18px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--cor-primaria);
+	color: #fff;
+	cursor: pointer;
+	font: inherit;
+	font-weight: 700;
+	transition: background .2s, transform .2s;
+}
+
+button:hover,
+input[type="submit"]:hover {
+	background: var(--cor-primaria-hover);
+	transform: translateY(-1px);
+}
+
+a {
+	color: var(--cor-primaria);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+@media (max-width: 520px) {
+	body { padding: 20px 12px; }
+
+	.card,
+	.form-container,
+	.formulario,
+	.criar-conta-form,
+	main {
+		padding: 24px 18px;
+	}
+}
